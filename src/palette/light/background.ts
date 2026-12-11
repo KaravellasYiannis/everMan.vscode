@@ -5,17 +5,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 export default {
-  bg0: "#e5dfc5",
-  bg1: "#eae4ca",
-  bg: "#f3ead3",
-  bg2: "#eae4ca",
-  bg3: "#e5dfc5",
-  bg4: "#ddd8be",
-  bg5: "#d8d3ba",
-  grey0: "#a4ad9e",
-  grey1: "#939f91",
-  grey2: "#879686",
-  shadow: "#3c474d20",
+  bg0: "#c3cfc4",
+  bg1: "#c4d2c5",
+  bg: "#ccd9cf",
+  bg2: "#bfcdc1",
+  bg3: "#bbc8bb",
+  bg4: "#b2c0b3",
+  bg5: "#a5b3a7",
+  shadow: "#3b434920",
 };
 
 // vim: fdm=marker fmr={{{,}}}:

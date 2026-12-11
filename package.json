@@ -10,7 +10,7 @@
     "theme"
   ],
   "galleryBanner": {
-    "color": "#2f383e",
+    "color": "#1f2624",
     "theme": "dark"
   },
   "categories": [
@@ -41,33 +41,16 @@
         "label": "everMan Light",
         "uiTheme": "vs",
         "path": "./dist/themes/everman-light.json"
+      },
+      {
+        "label": "EverMan Original",
+        "uiTheme": "vs-dark",
+        "path": "./dist/themes/everman-original.json"
       }
     ],
     "configuration": {
       "title": "everMan",
       "properties": {
-        "everMan.darkContrast": {
-          "scope": "application",
-          "type": "string",
-          "default": "medium",
-          "description": "Background contrast for the dark variant.",
-          "enum": [
-            "soft",
-            "medium",
-            "hard"
-          ]
-        },
-        "everMan.lightContrast": {
-          "scope": "application",
-          "type": "string",
-          "default": "medium",
-          "description": "Background contrast for the light variant.",
-          "enum": [
-            "soft",
-            "medium",
-            "hard"
-          ]
-        },
         "everMan.darkWorkbench": {
           "scope": "application",
           "type": "string",

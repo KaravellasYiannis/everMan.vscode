@@ -5,7 +5,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 export default {
-  fg: "#d3c6aa",
+  fg: "#d4bb92",
   red: "#e67e80",
   orange: "#e69875",
   yellow: "#dbbc7f",
@@ -13,6 +13,12 @@ export default {
   aqua: "#83c092",
   blue: "#7fbbb3",
   purple: "#d699b6",
+  grey0: "#7a8478",
+  grey1: "#859289",
+  grey2: "#9da9a0",
+  bgRed: "#473339",
+  bgBlue: "#304451",
+  bgYellow: "#433f37",
   dimRed: "#da6362",
   dimOrange: "#d77f48",
   dimYellow: "#bf983d",

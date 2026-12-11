@@ -1,6 +1,9 @@
 # everMan
 
-An Everforest-based theme for modern VS Code, with dark and light variants.
+An Everforest-based theme for modern VS Code, using the deep green-gray dark
+and sage light palettes from [everman.nvim](https://github.com/KaravellasYiannis/everman.nvim).
+**EverMan Original** uses the original Everforest Medium dark palette and
+shares the dark theme settings.
 
 ![everMan Dark in VS Code](docs/everman-dark.png)
 

@@ -1,5 +1,4 @@
 const assert = require("node:assert/strict");
-const { createHash } = require("node:crypto");
 const { test } = require("node:test");
 const { contributes } = require("../package.json");
 const { getPalette } = require("../dist/palette");
@@ -10,68 +9,71 @@ const { getChrome } = require("../dist/workbench/chrome");
 const defaults = Object.fromEntries(Object.entries(contributes.configuration.properties)
   .map(([key, { default: value }]) => [key.slice("everMan.".length), value]));
 
-// The archived b17f8af themes, without the display name or everMan's added colors.
-const upstream = {
-  dark: "aba0458e407e364c57b8489e6a4db5c6106b99b1f7c328f5b6f4f465b7161279",
-  light: "da8edba00b56251aa0552b2fe7c60efcfdf104f0dcea6419e44a12255134ea06",
+const themeColors = {
+  dark: { background: "#1f2624", foreground: "#d4bb92", keyword: "#e67e80", enumMember: "#7fbbb3" },
+  light: { background: "#ccd9cf", foreground: "#3b4349", keyword: "#8f312f", enumMember: "#225673" },
+  original: { background: "#2d353b", foreground: "#d3c6aa", keyword: "#e67e80", enumMember: "#7fbbb3" },
 };
 
 for (const [index, variant] of variants.entries()) {
-  test(`${variant}: bundled theme preserves upstream defaults outside workbench surfaces`, () => {
+  const type = variant === "light" ? "light" : "dark";
+
+  test(`${variant}: bundled theme uses the expected colors in VS Code highlights`, () => {
     const contribution = contributes.themes[index];
-    const { name, colors, ...theme } = require(`../${contribution.path}`);
-    assert.equal(name, contribution.label);
-    const legacy = getWorkbench(defaults, variant);
-    const chrome = getChrome(getPalette(defaults, variant));
-    const legacyColors = Object.fromEntries(Object.keys(legacy)
-      .map((key) => [key, key in chrome ? legacy[key] : colors[key]]));
-    const { tokenColors, ...metadata } = theme;
-    const digest = createHash("sha256")
-      .update(JSON.stringify({ ...metadata, colors: legacyColors, tokenColors }))
-      .digest("hex");
-    assert.equal(digest, upstream[variant]);
+    const theme = require(`../${contribution.path}`);
+    const expected = themeColors[variant];
+    assert.deepEqual(theme, JSON.parse(renderTheme(defaults, variant)));
+    assert.deepEqual(theme, JSON.parse(renderTheme({ ...defaults, darkContrast: "hard", lightContrast: "soft" }, variant)));
+    assert.equal(theme.name, contribution.label);
+    assert.equal(theme.type, type);
+    assert.equal(contribution.uiTheme, type === "dark" ? "vs-dark" : "vs");
+    assert.equal(theme.colors["editor.background"], expected.background);
+    assert.equal(theme.colors["editor.foreground"], expected.foreground);
+    assert.equal(theme.tokenColors.find(({ name }) => name === "Keyword").settings.foreground, expected.keyword);
+    assert.equal(theme.semanticTokenColors["enumMember:typescript"], expected.enumMember);
   });
 
-  test(`${variant}: modern colors follow the selected palette and workbench`, () => {
-    for (const contrast of ["soft", "medium", "hard"]) {
-      for (const workbench of ["material", "flat", "high-contrast"]) {
-        const options = {
-          ...defaults,
-          [`${variant}Contrast`]: contrast,
-          [`${variant}Workbench`]: workbench,
-          [`${variant}Cursor`]: "purple",
-          [`${variant}Selection`]: "green",
-          highContrast: workbench === "high-contrast",
-        };
-        const palette = getPalette(options, variant);
-        const legacy = {
-          ...getWorkbench(options, variant),
-          ...getChrome(palette),
-        };
-        const { colors } = JSON.parse(renderTheme(options, variant));
-        const bases = Object.values(palette).map((value) => value.slice(0, 7));
-        for (const [key, value] of Object.entries(colors)) {
-          if (key in legacy) assert.equal(value, legacy[key], key);
-          else {
-            assert.match(value, /^#[0-9a-f]{6}([0-9a-f]{2})?$/i, key);
-            assert.ok(bases.includes(value.slice(0, 7)), `${key}: ${value} is outside the palette`);
-          }
+  test(`${variant}: modern colors follow the palette and selected workbench`, () => {
+    const palette = getPalette(variant);
+    const bases = Object.values(palette).map((value) => value.slice(0, 7));
+    for (const workbench of ["material", "flat", "high-contrast"]) {
+      const options = {
+        ...defaults,
+        [`${type}Workbench`]: workbench,
+        [`${type}Cursor`]: "purple",
+        [`${type}Selection`]: "green",
+        highContrast: workbench === "high-contrast",
+      };
+      const legacy = {
+        ...getWorkbench(options, type, palette),
+        ...getChrome(palette),
+      };
+      const { colors } = JSON.parse(renderTheme(options, variant));
+      for (const [key, value] of Object.entries(colors)) {
+        if (key in legacy) assert.equal(value, legacy[key], key);
+        else {
+          assert.match(value, /^#[0-9a-f]{6}([0-9a-f]{2})?$/i, key);
+          assert.ok(bases.includes(value.slice(0, 7)), `${key}: ${value} is outside the palette`);
         }
-        assert.equal(colors["editorCursor.foreground"], palette.purple);
-        assert.equal(colors["terminal.selectionBackground"], colors["editor.selectionBackground"]);
-        assert.equal(colors["editorIndentGuide.background1"], colors["editorIndentGuide.background"]);
-        assert.equal(colors["surface.background"], colors["sideBar.background"]);
-        assert.equal(colors["surface.border"], options.highContrast ? palette.bg5 : palette.bg4);
-        assert.equal(colors["agentsChatInput.foreground"], palette.fg);
-        assert.equal(colors["editor.background"], palette.bg);
-        assert.equal(colors["sideBar.background"], palette.bg1);
-        assert.equal(colors["panel.background"], palette.bg1);
-        assert.equal(colors["terminal.background"], palette.bg1);
-        assert.equal(colors["editorGroupHeader.tabsBackground"], palette.bg0);
-        assert.equal(colors["modernUI.shellBackground"], palette.bg0);
-        assert.equal(colors["modernEditorTab.activeBackground"], variant === "dark" ? palette.bg4 : palette.bg);
-        assert.equal(colors["modernEditorTab.activeHoverBackground"], variant === "dark" ? palette.bg5 : palette.bg);
       }
+      assert.equal(colors["editorCursor.foreground"], palette.purple);
+      assert.equal(colors["inputValidation.errorBackground"], palette.bgRed);
+      assert.equal(colors["inputValidation.infoBackground"], palette.bgBlue);
+      assert.equal(colors["inputValidation.warningBackground"], palette.bgYellow);
+      assert.equal(colors["terminal.selectionBackground"], colors["editor.selectionBackground"]);
+      assert.equal(colors["editorIndentGuide.background1"], colors["editorIndentGuide.background"]);
+      assert.equal(colors["surface.background"], colors["sideBar.background"]);
+      assert.equal(colors["surface.border"], options.highContrast ? palette.bg5 : palette.bg4);
+      assert.equal(colors["agentsChatInput.foreground"], palette.fg);
+      assert.equal(colors["editor.background"], palette.bg);
+      assert.equal(colors["sideBar.background"], palette.bg1);
+      assert.equal(colors["sideBar.foreground"], palette.fg);
+      assert.equal(colors["panel.background"], palette.bg1);
+      assert.equal(colors["terminal.background"], palette.bg1);
+      assert.equal(colors["editorGroupHeader.tabsBackground"], palette.bg0);
+      assert.equal(colors["modernUI.shellBackground"], palette.bg0);
+      assert.equal(colors["modernEditorTab.activeBackground"], type === "dark" ? palette.bg4 : palette.bg);
+      assert.equal(colors["modernEditorTab.activeHoverBackground"], type === "dark" ? palette.bg5 : palette.bg);
     }
   });
 }

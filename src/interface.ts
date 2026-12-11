@@ -6,8 +6,6 @@
 
 // Keep option names aligned with contributes.configuration in package.json.
 export interface Configuration {
-  darkContrast: string;
-  lightContrast: string;
   darkWorkbench: string;
   lightWorkbench: string;
   darkSelection: string;
@@ -28,6 +26,9 @@ export interface Palette {
   bg3: string;
   bg4: string;
   bg5: string;
+  bgRed: string;
+  bgBlue: string;
+  bgYellow: string;
   grey0: string;
   grey1: string;
   grey2: string;

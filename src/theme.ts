@@ -6,20 +6,27 @@ import { getWorkbench } from "./workbench";
 import { getChrome } from "./workbench/chrome";
 import { getModernColors } from "./workbench/modern";
 
-export const variants = ["dark", "light"] as const;
+export const variants = ["dark", "light", "original"] as const;
+
+const names = {
+  dark: "everMan Dark",
+  light: "everMan Light",
+  original: "EverMan Original",
+};
 
 export function renderTheme(configuration: Configuration, variant: (typeof variants)[number]) {
-  const palette = getPalette(configuration, variant);
+  const type = variant === "light" ? "light" : "dark";
+  const palette = getPalette(variant);
   const colors = {
-    ...getWorkbench(configuration, variant),
+    ...getWorkbench(configuration, type, palette),
     ...getChrome(palette),
   };
   return JSON.stringify({
-    name: variant === "dark" ? "everMan Dark" : "everMan Light",
-    type: variant,
+    name: names[variant],
+    type,
     semanticHighlighting: true,
-    semanticTokenColors: getSemantic(configuration, variant),
-    colors: { ...getModernColors(colors, palette, configuration.highContrast, variant === "dark"), ...colors },
-    tokenColors: getSyntax(configuration, variant),
+    semanticTokenColors: getSemantic(palette),
+    colors: { ...getModernColors(colors, palette, configuration.highContrast, type === "dark"), ...colors },
+    tokenColors: getSyntax(configuration, palette),
   }, null, 2) + "\n";
 }

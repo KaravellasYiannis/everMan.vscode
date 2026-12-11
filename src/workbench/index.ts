@@ -5,13 +5,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Configuration, Palette } from "../interface";
-import { getPalette } from "../palette";
 import { flatWorkbench } from "./flat";
 import { highContrastWorkbench } from "./highContrast";
 import { materialWorkbench } from "./material";
 
-export function getWorkbench(configuration: Configuration, variant: string) {
-  const palette: Palette = getPalette(configuration, variant);
+export function getWorkbench(configuration: Configuration, variant: "dark" | "light", palette: Palette) {
   if (variant === "dark") {
     switch (configuration.darkWorkbench) {
       case "material":
