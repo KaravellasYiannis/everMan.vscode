@@ -5,7 +5,15 @@ and sage light palettes from [everman.nvim](https://github.com/KaravellasYiannis
 **EverMan Original** uses the original Everforest Medium dark palette and
 shares the dark theme settings.
 
+## Screenshots
+
+### everMan Dark
+
 ![everMan Dark in VS Code](docs/everman-dark.png)
+
+### EverMan Original
+
+![EverMan Original in VS Code](docs/everman-original.png)
 
 ## Install
 
